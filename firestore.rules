@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == "vpcommunicationpgnutd@gmail.com";
+    }
+
+    match /classes/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /brothers/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /recruitment_events/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/recruitment {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/portal {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /instagram/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /contact_submissions/{docId} {
+      allow create: if true;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

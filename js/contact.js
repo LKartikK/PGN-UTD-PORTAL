@@ -1,143 +1,85 @@
 // ============================================
-// PGN UTD — contact.js
+// PGN UTD — EmailJS contact form
 // ============================================
 
-const MAJORS = [
-  "Accounting",
-  "Accounting and Analytics",
-  "Actuarial Science",
-  "American Studies",
-  "Animation",
-  "Animation and Games",
-  "Applied Cognition and Neuroscience",
-  "Applied Sociology",
-  "Art History",
-  "Artificial Intelligence for Biomedical Sciences",
-  "Arts, Technology, and Emerging Communication",
-  "Audiology",
-  "Biochemistry",
-  "Bioinformatics and Computational Biology",
-  "Biology",
-  "Biomedical Engineering",
-  "Biomedical Sciences",
-  "Biotechnology",
-  "Business Administration",
-  "Business Analytics and Artificial Intelligence",
-  "Chemistry",
-  "Child Learning and Development",
-  "Cognition and Neuroscience",
-  "Cognitive Science",
-  "Computational and Geospatial Science",
-  "Computer Engineering",
-  "Computer Information Systems and Technology",
-  "Computer Science",
-  "Criminology",
-  "Cyber Security, Technology, and Policy",
-  "Cybersecurity and Risk Management",
-  "Cybersecurity Technology and Policy",
-  "Data Science",
-  "Data Science and Statistics",
-  "Economics",
-  "Education",
-  "Electrical Engineering",
-  "Energy Management",
-  "Engineering",
-  "Finance",
-  "Financial Technology and Analytics",
-  "Game Development",
-  "Geosciences",
-  "Geospatial Information Sciences",
-  "Global Business",
-  "Healthcare Administration and Leadership",
-  "Healthcare Leadership and Management",
-  "Healthcare Management",
-  "Healthcare Studies",
-  "History",
-  "Human Development and Early Childhood Disorders",
-  "Human Resource Management",
-  "Humanities",
-  "Information Technology and Management",
-  "Innovation and Entrepreneurship",
-  "Interdisciplinary Studies",
-  "International Management Studies",
-  "International Political Economy",
-  "Latin American Studies",
-  "Leadership and Organizational Development",
-  "Literature",
-  "Management Science",
-  "Marketing",
-  "Materials Science and Engineering",
-  "Mathematics",
-  "Mathematics Education",
-  "Mechanical Engineering",
-  "Media Arts and Design",
-  "Molecular and Cell Biology",
-  "Molecular Biology",
-  "Neuroscience",
-  "Philosophy",
-  "Physics",
-  "Political Science",
-  "Professional Communication and Digital Media Studies",
-  "Psychology",
-  "Public Affairs",
-  "Public Health",
-  "Public Policy",
-  "Public Policy and Political Economy",
-  "Science Education",
-  "Social Data Analytics and Research",
-  "Sociology",
-  "Software Engineering",
-  "Speech, Language, and Hearing Sciences",
-  "Speech-Language Pathology",
-  "Supply Chain Management",
-  "Supply Chain Management and Analytics",
-  "Sustainability Planning and Policy",
-  "Systems Engineering",
-  "Systems Engineering and Management",
-  "Visual and Performing Arts",
-  "Other"
-];
+const EMAILJS_ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-function populateMajorOptions() {
-  const majorSelect = document.getElementById('contact-major');
-  if (!majorSelect) return;
-
-  MAJORS.forEach(function (major) {
-    const option = document.createElement('option');
-    option.value = major;
-    option.textContent = major;
-    majorSelect.appendChild(option);
-  });
+function setFormMessage(message) {
+  const status = document.getElementById('contact-form-status');
+  status.textContent = message;
+  status.className = 'contact-form-status error';
+  status.style.display = 'block';
 }
 
-function handleSubmit() {
-  const name = document.getElementById('contact-name').value.trim();
-  const email = document.getElementById('contact-email').value.trim();
-  const major = document.getElementById('contact-major').value;
-  const year = document.getElementById('contact-year').value;
-  const emailError = document.getElementById('contact-email-error');
-  const formError = document.getElementById('contact-form-error');
-  const emailPattern = /^[^\s@]+@utdallas\.edu$/i;
+window.handleContactSubmit = async function () {
+  const nameInput = document.getElementById('contact-name');
+  const emailInput = document.getElementById('contact-email');
+  const messageInput = document.getElementById('contact-message');
+  const button = document.getElementById('contact-send-btn');
+  const confirmation = document.getElementById('contact-submit-confirm');
+  const status = document.getElementById('contact-form-status');
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  const message = messageInput.value.trim();
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  emailError.classList.remove('show');
-  formError.classList.remove('show');
+  status.style.display = 'none';
+  confirmation.style.display = 'none';
 
-  if (!name || !email || !major || !year || !emailPattern.test(email)) {
-    if (!emailPattern.test(email)) {
-      emailError.classList.add('show');
-    }
-    formError.textContent = 'Please complete all required fields and use a valid @utdallas.edu email.';
-    formError.classList.add('show');
+  if (!name || !email || !message) {
+    setFormMessage('Please fill in all fields.');
     return;
   }
 
-  const btn = document.querySelector('.submit-btn');
-  const confirm = document.getElementById('submit-confirm');
+  if (!emailPattern.test(email)) {
+    setFormMessage('Please enter a valid email address.');
+    return;
+  }
 
-  btn.style.display = 'none';
-  confirm.style.display = 'block';
-}
+  if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+    setFormMessage('Email is not configured yet. Please contact vpcommunicationpgnutd@gmail.com.');
+    console.error('Missing one or more VITE_EMAILJS_* environment variables.');
+    return;
+  }
 
-document.addEventListener('DOMContentLoaded', function () {
-  populateMajorOptions();
-});
+  button.disabled = true;
+  button.textContent = 'Sending…';
+
+  try {
+    const response = await fetch(EMAILJS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: EMAILJS_TEMPLATE_ID,
+        user_id: EMAILJS_PUBLIC_KEY,
+        template_params: {
+          from_name: name,
+          from_email: email,
+          reply_to: email,
+          message,
+          to_email: 'vpcommunicationpgnutd@gmail.com'
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const details = await response.text();
+      throw new Error(details || `EmailJS returned ${response.status}`);
+    }
+
+    nameInput.value = '';
+    emailInput.value = '';
+    messageInput.value = '';
+    confirmation.style.display = 'block';
+  } catch (error) {
+    console.error('EmailJS contact error:', error);
+    setFormMessage('Your message could not be sent. Please try again or email us directly.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send message →';
+  }
+};

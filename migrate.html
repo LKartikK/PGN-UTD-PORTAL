@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Migration — PGN UTD</title>
+<style>
+  body {
+    font-family: monospace;
+    background: #0a0a0a;
+    color: #fff;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #111;
+    padding: 20px;
+    border-radius: 8px;
+  }
+  h1 { color: #cc0000; margin-bottom: 20px; }
+  .log { background: #1a1a1a; padding: 15px; border-radius: 4px; margin: 10px 0; max-height: 400px; overflow-y: auto; }
+  .log-item { margin: 5px 0; font-size: 12px; }
+  .log-success { color: #00cc00; }
+  .log-error { color: #ff4444; }
+  .log-info { color: #ffff00; }
+  button {
+    padding: 10px 20px;
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 10px 5px 10px 0;
+  }
+  button:hover { background: #990000; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>PGN UTD Data Migration Tool</h1>
+  <p>This tool migrates hardcoded brother/class data from HTML to Firebase.</p>
+  
+  <button onclick="migrateData()">Start Migration</button>
+  <button onclick="clearLog()">Clear Log</button>
+  
+  <div class="log" id="log"></div>
+</div>
+
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, setDoc, doc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4MaSbpYbFVcnLjhGAg4T0y3UYMktwUUE",
+  authDomain: "pgn-utd-portal.firebaseapp.com",
+  projectId: "pgn-utd-portal",
+  storageBucket: "pgn-utd-portal.firebasestorage.app",
+  messagingSenderId: "770209804962",
+  appId: "1:770209804962:web:eaa0e54fc2e26c88589dfb",
+  measurementId: "G-3BT7LNXGEQ"
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const log = (message, type = 'info') => {
+  const logDiv = document.getElementById('log');
+  const item = document.createElement('div');
+  item.className = `log-item log-${type}`;
+  item.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+  logDiv.appendChild(item);
+  logDiv.scrollTop = logDiv.scrollHeight;
+};
+
+window.clearLog = () => {
+  document.getElementById('log').innerHTML = '';
+};
+
+// Hardcoded data from index.html and executive-board.html
+const classesData = [
+  { name: "Founding members", semester: "Founding" },
+  { name: "Alpha Class", semester: "Fall 2024" },
+  { name: "Beta Class", semester: "Spring 2025" },
+  { name: "Gamma Class", semester: "Fall 2025" }
+];
+
+const brothersData = [
+  // Founding
+  { name: "Saanvi Dusa", className: "Founding members", major: "Supply Chain Management Analytics and CIS Tech", execRole: "President", status: "alumni" },
+  { name: "Ashly Michael", className: "Founding members", major: "Accounting", execRole: "VP Finance", status: "alumni" },
+  { name: "Tanya Rastogi", className: "Founding members", major: "Accounting", execRole: "VP Communications", status: "alumni" },
+  { name: "Shivani Sinha", className: "Founding members", major: "Mechanical Engineering", execRole: "VP External Affairs", status: "alumni" },
+  { name: "Allan Flores", className: "Founding members", major: "Business Analytics", execRole: "VP Internal Affairs", status: "alumni" },
+
+  // Alpha
+  { name: "Aaron Varghese", className: "Alpha Class", major: "Psychology", status: "active" },
+  { name: "Akshar Jothi", className: "Alpha Class", major: "Business Analytics and Finance", status: "active" },
+  { name: "Albert Alexis", className: "Alpha Class", major: "Computer Science and Finance", status: "active" },
+  { name: "Aman Lund", className: "Alpha Class", major: "Supply Chain Management and Analytics", status: "active" },
+  { name: "Aneela George", className: "Alpha Class", major: "Business Administration", status: "active" },
+  { name: "Anish Beeram", className: "Alpha Class", major: "Finance and Accounting", status: "active" },
+  { name: "Ankiita Murali", className: "Alpha Class", major: "Business Analytics and AI", status: "active" },
+  { name: "Danya Abdelhadi", className: "Alpha Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Ephraim Mathews", className: "Alpha Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Gayathiri Sureshkumar", className: "Alpha Class", major: "Business Administration", status: "active" },
+  { name: "Kavya Srinivas", className: "Alpha Class", major: "Marketing", status: "active" },
+  { name: "Lucky Soma", className: "Alpha Class", major: "Business Administration", status: "active" },
+  { name: "Mihira Kada", className: "Alpha Class", major: "Supply Chain Management Analytics", status: "active", execRole: "VP Finance" },
+  { name: "Noyal John", className: "Alpha Class", major: "Business Administration and Real Estate", status: "active" },
+  { name: "Om More", className: "Alpha Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Pranav Athreya", className: "Alpha Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Riddhi Jain", className: "Alpha Class", major: "Finance", status: "active" },
+  { name: "Rupali Nagendra", className: "Alpha Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Sahil Lalani", className: "Alpha Class", major: "Business Administration", status: "active" },
+  { name: "Vignes Jeevanandam", className: "Alpha Class", major: "Computer Information Systems and Technology", status: "active" },
+
+  // Beta
+  { name: "Aditri Nasani", className: "Beta Class", major: "Finance", status: "active" },
+  { name: "Akhil Kodali", className: "Beta Class", major: "Finance", status: "active", execRole: "VP Internal" },
+  { name: "Anoushka Bobba", className: "Beta Class", major: "Global Business", status: "active" },
+  { name: "Ari Dashora", className: "Beta Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Bahramani Tirumalaraju", className: "Beta Class", major: "Business Administration", status: "active" },
+  { name: "Daniel Abraham", className: "Beta Class", major: "Finance", status: "active", execRole: "VP Membership" },
+  { name: "Johanna Biju", className: "Beta Class", major: "Actuarial Science", status: "active" },
+  { name: "Madhu Govind", className: "Beta Class", major: "Biomedical Engineering", status: "active" },
+  { name: "Mira Prabakar", className: "Beta Class", major: "Supply Chain Management and Business Analytics", status: "active" },
+  { name: "Nathan Yee", className: "Beta Class", major: "Actuarial Science", status: "active" },
+  { name: "Renee Menezes", className: "Beta Class", major: "Psychology and Business Administration", status: "active", execRole: "President" },
+  { name: "Riya Patel", className: "Beta Class", major: "Finance", status: "active" },
+  { name: "Sid Phadke", className: "Beta Class", major: "Finance", status: "active" },
+  { name: "Sree Shankar", className: "Beta Class", major: "Biomedical Engineering", status: "active" },
+  { name: "Theresa Jagan", className: "Beta Class", major: "Neuroscience", status: "active" },
+  { name: "Vaibhav Pathy", className: "Beta Class", major: "Computer Information Systems and Technology", status: "active" },
+
+  // Gamma
+  { name: "Anirudh Arjunan", className: "Gamma Class", major: "Business Administration", status: "active" },
+  { name: "Chaitrika Voruganti", className: "Gamma Class", major: "Business Analytics and AI", status: "active" },
+  { name: "Ethan Chen", className: "Gamma Class", major: "Finance", status: "active" },
+  { name: "Harris Rahman", className: "Gamma Class", major: "Computer Information Systems and Technology", status: "active" },
+  { name: "Jesujoba Adefila", className: "Gamma Class", major: "Biochemistry", status: "active" },
+  { name: "Kaitlyn Jose", className: "Gamma Class", major: "Marketing", status: "active" },
+  { name: "Matthew Stephen", className: "Gamma Class", major: "Healthcare Studies", status: "active", execRole: "VP Communications" },
+  { name: "Niranjana Arul", className: "Gamma Class", major: "Finance", status: "active", execRole: "VP External" },
+  { name: "Osman Werner", className: "Gamma Class", major: "Economics", status: "active" },
+  { name: "Preethi Ram", className: "Gamma Class", major: "Biomedical Sciences", status: "active" },
+  { name: "Rohit Kondameda", className: "Gamma Class", major: "Biology", status: "active" },
+  { name: "Sahil Sethi", className: "Gamma Class", major: "Business Administration", status: "active" },
+  { name: "Sarrinah Rafique", className: "Gamma Class", major: "Arts Technology and Emerging Communications", status: "active" },
+  { name: "Shubham Sanikere", className: "Gamma Class", major: "Finance", status: "active" }
+];
+
+const execPhotos = {
+  "Renée Menezes": "assets/images/exec/renee.png",
+  "Akhil Kodali": "assets/images/exec/akhil.png",
+  "Niranjana Arul": "assets/images/exec/niranjana.png",
+  "Matthew Stephen": "assets/images/exec/matthew.png",
+  "Daniel Abraham": "assets/images/exec/daniel.png",
+  "Mihira Kada": "assets/images/exec/mihira.png"
+};
+
+window.migrateData = async () => {
+  log('Starting migration...', 'info');
+
+  try {
+    // 1. Create classes
+    log('Creating classes...', 'info');
+    const classMap = {};
+
+    for (const cls of classesData) {
+      const classId = `${cls.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
+      await setDoc(doc(db, "classes", classId), {
+        name: cls.name,
+        semester: cls.semester,
+        createdAt: new Date()
+      });
+      classMap[cls.name] = classId;
+      log(`✓ Created class: ${cls.name}`, 'success');
+    }
+
+    // 2. Create brothers
+    log('Creating brothers...', 'info');
+    let count = 0;
+
+    for (const brother of brothersData) {
+      const classId = classMap[brother.className];
+
+      const brotherData = {
+        name: brother.name,
+        classId,
+        major: brother.major,
+        status: brother.status || "active",
+        execRole: brother.execRole || null,
+        photoUrl: execPhotos[brother.name] || null,
+        createdAt: new Date()
+      };
+
+      await addDoc(collection(db, "brothers"), brotherData);
+      count++;
+    }
+
+    log(`✓ Created ${count} brothers`, 'success');
+
+    // 3. Ensure settings doc exists with execPassword
+    log('Setting up portal configuration...', 'info');
+    
+    const settingsRef = doc(db, "settings", "portal");
+    await setDoc(settingsRef, {
+      masterPassword: "pgnutd2024",
+      execPassword: "pgnutd2024",
+      googleDriveLink: "",
+      updatedAt: new Date()
+    }, { merge: true });
+
+    log('✓ Portal settings configured', 'success');
+
+    log('Migration complete! You can now access the admin panel at /admin.html', 'success');
+  } catch (error) {
+    log(`✗ Error: ${error.message}`, 'error');
+    console.error(error);
+  }
+};
+</script>
+
+</body>
+</html>

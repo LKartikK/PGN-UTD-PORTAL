@@ -1,3 +1,6 @@
 node_modules
 .vite/
+.env
+.env.local
+.env.*.local
 # dist/ is deployed (GitHub Pages), so commit it..DS_Store

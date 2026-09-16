@@ -40,9 +40,9 @@
         </button>
         <div class="chapter-dropdown-body">
           <p class="chapter-dropdown-intro">
-            Every class adds to the story of PGN UTD. Below is our chapter lineage — from founders to the latest pledge class. Update names and semesters to match your roster.
+            Every class adds to the story of PGN UTD. Below is our chapter lineage — from founders to the latest pledge class.
           </p>
-          <div class="lineage-tree lineage-tree--nested">
+          <div class="lineage-tree lineage-tree--nested" id="chapter-lineage-tree">
             <div class="lineage-connector"></div>
 
             <div class="class-block">
@@ -168,7 +168,7 @@
           <p class="chapter-dropdown-intro">
             Leadership for the current academic year. For photos and the full roster layout, see the <a href="executive-board.html" class="inline-chapter-link">Executive Board</a> page.
           </p>
-          <div class="exec-grid">
+          <div class="exec-grid" id="chapter-exec-grid">
             <div class="exec-card">
               <div class="exec-role">President</div>
               <div class="exec-name">Renee Menezes</div>
@@ -176,23 +176,23 @@
             </div>
             <div class="exec-card">
               <div class="exec-role">VP Internal Affairs</div>
-              <div class="exec-name">Madhu Govind</div>
-              <div class="exec-major">Biomedical Engineering</div>
+              <div class="exec-name">Akhil Kodali</div>
+              <div class="exec-major">Finance</div>
             </div>
             <div class="exec-card">
               <div class="exec-role">VP External Affairs</div>
-              <div class="exec-name">Anoushka Bobba</div>
-              <div class="exec-major">Global Business</div>
+              <div class="exec-name">Niranjana Arulmanikandar</div>
+              <div class="exec-major">Finance</div>
             </div>
             <div class="exec-card">
               <div class="exec-role">VP Communications</div>
-              <div class="exec-name">Theresa Jagan</div>
-              <div class="exec-major">Neuroscience</div>
+              <div class="exec-name">Matthew Stephen</div>
+              <div class="exec-major">Healthcare Studies</div>
             </div>
             <div class="exec-card">
               <div class="exec-role">VP Membership</div>
-              <div class="exec-name">Ankiita Murali</div>
-              <div class="exec-major">Business Analytics and AI</div>
+              <div class="exec-name">Daniel Abraham</div>
+              <div class="exec-major">Finance and Psychology</div>
             </div>
             <div class="exec-card">
               <div class="exec-role">VP Finance</div>
@@ -211,7 +211,7 @@
         </button>
         <div class="chapter-dropdown-body">
           <p class="chapter-dropdown-intro">Active brothers this semester (all classes).</p>
-          <div class="current-members-grid">
+          <div class="current-members-grid" id="current-members-grid">
             <div class="member-chip">Aditri Nasani <span class="major-tag">Finance</span></div>
             <div class="member-chip">Akhil Kodali <span class="major-tag">Finance</span></div>
             <div class="member-chip">Akshar Jothi <span class="major-tag">Business Analytics and Finance</span></div>
@@ -289,6 +289,168 @@
   <a href="https://www.pgnleaders.org" class="footer-pgn-link">pgnleaders.org ↗</a>
 </footer>
 
-<script src="js/main.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module">
+  import { loadLineageData, loadExecBoard } from './js/firebase-loaders.js';
+
+  function memberChip(member, includeMajor = true) {
+    const chip = document.createElement('div');
+    chip.className = 'member-chip';
+    chip.append(document.createTextNode(member.name));
+    if (includeMajor && member.major) {
+      const major = document.createElement('span');
+      major.className = 'major-tag';
+      major.textContent = member.major;
+      chip.appendChild(major);
+    }
+    return chip;
+  }
+
+  async function renderChapterMembership() {
+    const lineageTree = document.getElementById('chapter-lineage-tree');
+    const currentMembersGrid = document.getElementById('current-members-grid');
+
+    // Preserve the original roster as a fallback for classes that have not yet
+    // been migrated into Firestore.
+    const fallbackMembers = new Map();
+    const knownLegacyMembers = new Set();
+    lineageTree.querySelectorAll('.class-block').forEach(block => {
+      const className = block.querySelector('.class-name')?.textContent.trim().toLowerCase();
+      if (!className) return;
+      const members = [...block.querySelectorAll('.member-chip')].map(chip => {
+        const major = chip.querySelector('.major-tag')?.textContent.trim() || '';
+        const name = [...chip.childNodes]
+          .filter(node => node.nodeType === Node.TEXT_NODE)
+          .map(node => node.textContent)
+          .join('')
+          .trim();
+        knownLegacyMembers.add(name.toLowerCase());
+        return { name, major, status: className === 'founding members' ? 'alumni' : 'active' };
+      });
+      fallbackMembers.set(className, members);
+    });
+    const deltaMembers = [...currentMembersGrid.querySelectorAll('.member-chip')]
+      .map(chip => {
+        const major = chip.querySelector('.major-tag')?.textContent.trim() || '';
+        const name = [...chip.childNodes]
+          .filter(node => node.nodeType === Node.TEXT_NODE)
+          .map(node => node.textContent)
+          .join('')
+          .trim();
+        return { name, major, status: 'active' };
+      })
+      .filter(member => !knownLegacyMembers.has(member.name.toLowerCase()));
+    fallbackMembers.set('delta class', deltaMembers);
+
+    try {
+      const classes = await loadLineageData();
+      classes.forEach(cls => {
+        if (!cls.isFallback) return;
+        const databaseMembers = new Map(cls.members.map(member => [member.name.toLowerCase(), member]));
+        (fallbackMembers.get(cls.name.trim().toLowerCase()) || []).forEach(member => {
+          if (!databaseMembers.has(member.name.toLowerCase())) databaseMembers.set(member.name.toLowerCase(), member);
+        });
+        cls.members = [...databaseMembers.values()].sort((a, b) => a.name.localeCompare(b.name));
+      });
+      lineageTree.replaceChildren();
+      currentMembersGrid.replaceChildren();
+
+      const connector = document.createElement('div');
+      connector.className = 'lineage-connector';
+      lineageTree.appendChild(connector);
+
+      classes.forEach((cls, index) => {
+        const block = document.createElement('div');
+        block.className = 'class-block';
+        const header = document.createElement('div');
+        header.className = 'class-header';
+        header.addEventListener('click', () => window.toggleClass(header));
+
+        const number = document.createElement('div');
+        number.className = 'class-number';
+        number.textContent = index + 1;
+        const details = document.createElement('div');
+        const name = document.createElement('div');
+        name.className = 'class-name';
+        name.textContent = cls.name;
+        const season = document.createElement('div');
+        season.className = 'class-season';
+        season.textContent = cls.semester || 'Unknown';
+        details.append(name, season);
+        const toggle = document.createElement('div');
+        toggle.className = 'class-toggle';
+        toggle.textContent = '▼';
+        header.append(number, details, toggle);
+
+        const members = document.createElement('div');
+        members.className = 'class-members';
+        cls.members.forEach(member => members.appendChild(memberChip(member)));
+        if (!cls.members.length) {
+          members.appendChild(memberChip({ name: 'No members added yet', major: '' }));
+        }
+        block.append(header, members);
+        lineageTree.appendChild(block);
+      });
+
+      const activeMembers = classes
+        .flatMap(cls => cls.members)
+        .filter(member => member.status === 'active')
+        .sort((a, b) => a.name.localeCompare(b.name));
+      activeMembers.forEach(member => currentMembersGrid.appendChild(memberChip(member)));
+
+      if (!classes.length) {
+        const empty = document.createElement('p');
+        empty.className = 'lineage-empty';
+        empty.textContent = 'No lineage classes have been added yet.';
+        lineageTree.appendChild(empty);
+      }
+      if (!activeMembers.length) {
+        const empty = document.createElement('p');
+        empty.className = 'lineage-empty';
+        empty.textContent = 'No active members have been added yet.';
+        currentMembersGrid.appendChild(empty);
+      }
+    } catch (error) {
+      console.error('Error rendering chapter membership:', error);
+      lineageTree.textContent = 'Unable to load lineage right now. Please refresh the page.';
+      currentMembersGrid.textContent = 'Unable to load current members right now.';
+    }
+  }
+
+  async function renderChapterExecBoard() {
+    const grid = document.getElementById('chapter-exec-grid');
+    const roleLabels = {
+      'VP Internal': 'VP Internal Affairs',
+      'VP External': 'VP External Affairs'
+    };
+
+    try {
+      const members = await loadExecBoard();
+      if (!members.length) return;
+      grid.replaceChildren();
+
+      members.forEach(member => {
+        const card = document.createElement('div');
+        card.className = 'exec-card';
+        const role = document.createElement('div');
+        role.className = 'exec-role';
+        role.textContent = roleLabels[member.role] || member.role;
+        const name = document.createElement('div');
+        name.className = 'exec-name';
+        name.textContent = member.name;
+        const major = document.createElement('div');
+        major.className = 'exec-major';
+        major.textContent = member.major || 'Major not listed';
+        card.append(role, name, major);
+        grid.appendChild(card);
+      });
+    } catch (error) {
+      console.error('Error rendering chapter executive board:', error);
+    }
+  }
+
+  renderChapterMembership();
+  renderChapterExecBoard();
+</script>
 </body>
 </html>

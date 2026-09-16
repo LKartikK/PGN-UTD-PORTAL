@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exec Admin Panel — PGN UTD</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  /* Admin Panel Styles */
+  body.admin-page { background: #0a0a0a; }
+
+  .admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #333;
+  }
+
+  .admin-header h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .admin-logout-btn {
+    padding: 10px 20px;
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .admin-logout-btn:hover {
+    background: #990000;
+  }
+
+  /* Login Gate */
+  .admin-login-gate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+  }
+
+  .admin-login-box {
+    background: #111;
+    border: 1px solid #333;
+    padding: 40px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  }
+
+  .admin-login-box h2 {
+    color: #fff;
+    margin-bottom: 10px;
+    font-size: 24px;
+  }
+
+  .admin-login-box p {
+    color: #999;
+    margin-bottom: 30px;
+    font-size: 14px;
+  }
+
+  .admin-login-box label {
+    display: block;
+    color: #ccc;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .admin-login-box input {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 4px;
+    color: #fff;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+
+  .admin-login-box input:focus {
+    outline: none;
+    border-color: #cc0000;
+    box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.1);
+  }
+
+  .admin-login-error {
+    color: #ff4444;
+    font-size: 14px;
+    margin-bottom: 15px;
+    display: none;
+  }
+
+  .admin-login-error.show {
+    display: block;
+  }
+
+  .admin-login-btn {
+    width: 100%;
+    padding: 12px;
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .admin-login-btn:hover {
+    background: #990000;
+  }
+
+  /* Admin Tabs */
+  .admin-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #333;
+  }
+
+  .admin-tab-btn {
+    padding: 12px 20px;
+    background: transparent;
+    color: #999;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: 0.2s;
+  }
+
+  .admin-tab-btn.active {
+    color: #fff;
+    border-bottom-color: #cc0000;
+  }
+
+  .admin-tab-btn:hover {
+    color: #ccc;
+  }
+
+  .admin-tab-content {
+    display: none;
+  }
+
+  .admin-tab-content.active {
+    display: block;
+  }
+
+  /* Form Styles */
+  .admin-form {
+    background: #111;
+    border: 1px solid #333;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+  }
+
+  .admin-form h3 {
+    color: #fff;
+    margin-bottom: 20px;
+    font-size: 20px;
+  }
+
+  .admin-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .admin-form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-form-group label {
+    color: #ccc;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .admin-form-group input,
+  .admin-form-group select,
+  .admin-form-group textarea {
+    padding: 10px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .admin-form-group input:focus,
+  .admin-form-group select:focus,
+  .admin-form-group textarea:focus {
+    outline: none;
+    border-color: #cc0000;
+    box-shadow: 0 0 0 2px rgba(204, 0, 0, 0.1);
+  }
+
+  .admin-form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .admin-form-btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .admin-form-btn {
+    padding: 10px 20px;
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .admin-form-btn:hover {
+    background: #990000;
+  }
+
+  .admin-form-btn.cancel {
+    background: #333;
+  }
+
+  .admin-form-btn.cancel:hover {
+    background: #444;
+  }
+
+  /* Lists */
+  .admin-list {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .admin-list-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 150px;
+    gap: 20px;
+    padding: 15px 20px;
+    background: #1a1a1a;
+    border-bottom: 1px solid #333;
+    font-weight: 600;
+    color: #ccc;
+    font-size: 14px;
+  }
+
+  .admin-list-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 150px;
+    gap: 20px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #222;
+    align-items: center;
+    color: #ddd;
+    font-size: 14px;
+  }
+
+  .admin-list-item:last-child {
+    border-bottom: none;
+  }
+
+  .admin-list-item:hover {
+    background: #1a1a1a;
+  }
+
+  .admin-list-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .admin-list-btn {
+    padding: 6px 12px;
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .admin-list-btn:hover {
+    background: #444;
+  }
+
+  .admin-list-btn.delete {
+    background: #cc0000;
+  }
+
+  .admin-list-btn.delete:hover {
+    background: #990000;
+  }
+
+  /* Photo Upload */
+  .admin-photo-upload {
+    border: 2px dashed #333;
+    padding: 20px;
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .admin-photo-upload:hover {
+    border-color: #cc0000;
+    background: rgba(204, 0, 0, 0.05);
+  }
+
+  .admin-photo-upload input[type="file"] {
+    display: none;
+  }
+
+  .admin-photo-preview {
+    width: 100px;
+    height: 100px;
+    background: #1a1a1a;
+    border-radius: 4px;
+    margin: 10px 0;
+    object-fit: cover;
+  }
+
+  .admin-empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+  }
+
+  .admin-empty-state p {
+    margin-bottom: 20px;
+  }
+
+  .admin-empty-btn {
+    padding: 10px 20px;
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .admin-list-header,
+    .admin-list-item {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .admin-form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Light chapter theme — matches the public PGN site. */
+  body.admin-page {
+    background: #ebe5dd;
+    color: #1c1b19;
+  }
+
+  .admin-container {
+    max-width: 1320px;
+  }
+
+  .admin-header {
+    border-bottom-color: rgba(28, 27, 25, 0.14);
+  }
+
+  .admin-header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.6rem;
+    letter-spacing: 0.035em;
+    color: #1c1b19;
+  }
+
+  .admin-login-gate {
+    background: linear-gradient(145deg, #ebe5dd, #f8f5f0);
+  }
+
+  .admin-login-box,
+  .admin-form,
+  .admin-list {
+    background: #fff;
+    border-color: rgba(28, 27, 25, 0.12);
+    box-shadow: 0 14px 36px rgba(28, 27, 25, 0.07);
+  }
+
+  .admin-login-box {
+    border-top: 4px solid #b88600;
+  }
+
+  .admin-login-box h2,
+  .admin-form h3 {
+    color: #1c1b19;
+  }
+
+  .admin-login-box p,
+  .admin-empty-state,
+  .admin-form-group p {
+    color: #6b6359 !important;
+  }
+
+  .admin-login-box label,
+  .admin-form-group label {
+    color: #4c463f;
+  }
+
+  .admin-login-box input,
+  .admin-form-group input,
+  .admin-form-group select,
+  .admin-form-group textarea {
+    background: #f8f5f0;
+    border-color: rgba(28, 27, 25, 0.16);
+    color: #1c1b19;
+  }
+
+  .admin-tabs {
+    border-bottom-color: rgba(28, 27, 25, 0.14);
+  }
+
+  .admin-tab-btn {
+    color: #655e55;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .admin-tab-btn.active,
+  .admin-tab-btn:hover {
+    color: #b80000;
+  }
+
+  .admin-list-header {
+    background: #f3eee7;
+    border-bottom-color: rgba(28, 27, 25, 0.12);
+    color: #4c463f;
+  }
+
+  .admin-list-item {
+    border-bottom-color: rgba(28, 27, 25, 0.09);
+    color: #2a2723;
+  }
+
+  .admin-list-item:hover {
+    background: #fbf8f4;
+  }
+
+  .admin-list-btn,
+  .admin-form-btn.cancel {
+    background: #38342f;
+    color: #fff;
+  }
+
+  .admin-list-btn:hover,
+  .admin-form-btn.cancel:hover {
+    background: #1c1b19;
+  }
+
+  .admin-form-btn,
+  .admin-login-btn,
+  .admin-logout-btn,
+  .admin-empty-btn {
+    background: #b80000;
+    color: #fff;
+  }
+
+  .admin-photo-upload {
+    border-color: rgba(28, 27, 25, 0.25);
+    background: #faf7f2;
+  }
+
+  .admin-photo-preview {
+    background: #ebe5dd;
+  }
+
+  @media (max-width: 700px) {
+    .admin-container { padding: 22px 12px; width: 100%; overflow: hidden; }
+    .admin-header { margin-bottom: 20px; padding-bottom: 14px; }
+    .admin-header h1 { font-size: 2rem; line-height: 1; }
+    .admin-tabs {
+      gap: 4px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .admin-tab-btn { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; }
+    .admin-form { padding: 20px 15px; margin-bottom: 18px; }
+    .admin-form-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .admin-form-group, .admin-form-group input,
+    .admin-form-group select, .admin-form-group textarea { min-width: 0; width: 100%; }
+    .admin-form-btn-group { flex-wrap: wrap; }
+    .admin-form-btn { min-height: 44px; }
+    .admin-list { overflow: visible; box-shadow: none; background: transparent; border: 0; }
+    .admin-list-header { display: none; }
+    .admin-list-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding: 16px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(28,27,25,.12);
+      border-radius: 8px;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+    .admin-list-actions { flex-wrap: wrap; margin-top: 4px; }
+    .admin-list-btn { min-height: 40px; padding: 8px 13px; }
+    .admin-login-gate { padding: 16px; }
+    .admin-login-box { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body class="admin-page">
+
+<div id="admin-login-gate" class="admin-login-gate">
+  <div class="admin-login-box">
+    <h2>Exec Admin</h2>
+    <p>Enter the executive password to access the admin controls.</p>
+    <div class="admin-login-error" id="admin-login-error">Incorrect password.</div>
+    <label for="admin-password">Exec Password</label>
+    <input type="password" id="admin-password" placeholder="••••••••" autocomplete="current-password" />
+    <button class="admin-login-btn" onclick="adminLogin()">Access Admin Panel →</button>
+  </div>
+</div>
+
+<div id="admin-panel" style="display: none;">
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>Executive Admin Panel</h1>
+      <button class="admin-logout-btn" onclick="adminLogout()">Log Out</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" onclick="switchAdminTab(this, 'classes')">Classes</button>
+      <button class="admin-tab-btn" id="brothers-tab-button" onclick="switchAdminTab(this, 'brothers')">Brothers</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab(this, 'exec-board')">Exec Board</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab(this, 'events')">Events</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab(this, 'settings')">Google Drive Photos</button>
+    </div>
+
+    <!-- Classes Tab -->
+    <div id="classes-tab" class="admin-tab-content active">
+      <div class="admin-form">
+        <h3>Add New Class</h3>
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label>Class Name</label>
+            <input type="text" id="class-name" placeholder="e.g., Beta Class" />
+          </div>
+          <div class="admin-form-group">
+            <label>Semester</label>
+            <input type="text" id="class-semester" placeholder="e.g., Spring 2025" />
+          </div>
+        </div>
+        <div class="admin-form-btn-group">
+          <button class="admin-form-btn" onclick="addBrotherClass()">Add Class</button>
+        </div>
+      </div>
+
+      <div class="admin-list">
+        <div class="admin-list-header">
+          <div>Class Name</div>
+          <div>Semester</div>
+          <div>Members</div>
+          <div>Actions</div>
+        </div>
+        <div id="classes-list"></div>
+      </div>
+    </div>
+
+    <!-- Brothers Tab -->
+    <div id="brothers-tab" class="admin-tab-content">
+      <div class="admin-form">
+        <h3>Add/Edit Brother</h3>
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label>Name</label>
+            <input type="text" id="brother-name" placeholder="Full name" />
+          </div>
+          <div class="admin-form-group">
+            <label>Class</label>
+            <select id="brother-class">
+              <option value="">Select a class</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label>Major</label>
+            <input type="text" id="brother-major" placeholder="e.g., Finance" />
+          </div>
+        </div>
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label>Email</label>
+            <input type="email" id="brother-email" placeholder="email@example.com" />
+          </div>
+          <div class="admin-form-group">
+            <label>Status</label>
+            <select id="brother-status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="alumni">Alumni</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label>Exec Role (optional)</label>
+            <select id="brother-exec-role">
+              <option value="">None</option>
+              <option value="President">President</option>
+              <option value="VP Internal">VP Internal</option>
+              <option value="VP External">VP External</option>
+              <option value="VP Communications">VP Communications</option>
+              <option value="VP Membership">VP Membership</option>
+              <option value="VP Finance">VP Finance</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-form-group">
+          <label>Profile Photo</label>
+          <div class="admin-photo-upload" onclick="document.getElementById('brother-photo').click()">
+            <p>Click to upload or drag photo here</p>
+            <img id="brother-photo-preview" class="admin-photo-preview" style="display: none;" />
+          </div>
+          <input type="file" id="brother-photo" accept="image/*" onchange="previewBrotherPhoto()" />
+        </div>
+        <div class="admin-form-btn-group">
+          <button class="admin-form-btn" onclick="addEditBrother()">Save Brother</button>
+          <button class="admin-form-btn cancel" onclick="clearBrotherForm()">Clear</button>
+        </div>
+      </div>
+
+      <div class="admin-list">
+        <div id="brothers-list-filter" style="display:none; padding:14px 18px; border-bottom:1px solid #333;"></div>
+        <div class="admin-list-header">
+          <div>Name</div>
+          <div>Class</div>
+          <div>Status</div>
+          <div>Actions</div>
+        </div>
+        <div id="brothers-list"></div>
+      </div>
+    </div>
+
+    <!-- Exec Board Tab -->
+    <div id="exec-board-tab" class="admin-tab-content">
+      <div class="admin-form">
+        <h3>Assign Exec Positions</h3>
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label>Select Position</label>
+            <select id="exec-position">
+              <option value="">Select position</option>
+              <option value="President">President</option>
+              <option value="VP Internal">VP Internal</option>
+              <option value="VP External">VP External</option>
+              <option value="VP Communications">VP Communications</option>
+              <option value="VP Membership">VP Membership</option>
+              <option value="VP Finance">VP Finance</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label>Brother</label>
+            <select id="exec-brother" onchange="loadExecMemberDetails()">
+              <option value="">Select brother</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-form-group">
+          <label>Executive Profile Picture</label>
+          <input type="file" id="exec-photo" accept="image/*" />
+          <p style="color:#888; margin-top:8px;">Optional. Uploading a picture replaces the selected brother’s current profile picture.</p>
+        </div>
+        <div class="admin-form-group">
+          <label>Executive Description</label>
+          <textarea id="exec-description" placeholder="Write this officer's biography or introduction..."></textarea>
+        </div>
+        <div class="admin-form-btn-group">
+          <button class="admin-form-btn" id="assign-exec-button" onclick="assignExecRole()">Assign Position</button>
+          <span id="exec-save-status" role="status" style="align-self:center; color:#2ecc71;"></span>
+        </div>
+      </div>
+
+      <div class="admin-list">
+        <div class="admin-list-header">
+          <div>Position</div>
+          <div>Name</div>
+          <div>Profile</div>
+          <div>Actions</div>
+        </div>
+        <div id="exec-list"></div>
+      </div>
+    </div>
+
+    <!-- Events Tab -->
+    <div id="events-tab" class="admin-tab-content">
+      <div class="admin-form">
+        <h3>Add/Edit Recruiting Event</h3>
+        <div class="admin-form-row">
+          <div class="admin-form-group"><label for="event-title">Event Name</label><input id="event-title" type="text" placeholder="Recruitment Information Night" /></div>
+          <div class="admin-form-group"><label for="event-type">Event Type</label><select id="event-type"><option value="Recruitment">Recruitment</option><option value="Information Session">Information Session</option><option value="Meet the Brothers">Meet the Brothers</option><option value="Professional">Professional</option><option value="Social">Social</option><option value="Other">Other</option></select></div>
+        </div>
+        <div class="admin-form-row">
+          <div class="admin-form-group"><label for="event-room">Room Number <span style="font-weight:400;opacity:.7;">(Optional)</span></label><input id="event-room" type="text" placeholder="JSOM 1.118 or leave blank" /></div>
+          <div class="admin-form-group"><label for="event-date">Date</label><input id="event-date" type="date" /></div>
+          <div class="admin-form-group"><label for="event-time">Time</label><input id="event-time" type="time" /></div>
+        </div>
+        <div class="admin-form-group"><label for="event-description">Description</label><textarea id="event-description" placeholder="Tell prospective members what to expect..."></textarea></div>
+        <div class="admin-form-btn-group">
+          <button class="admin-form-btn" onclick="saveEvent()">Save Event</button>
+          <button class="admin-form-btn cancel" onclick="clearEventForm()">Clear</button>
+        </div>
+      </div>
+      <div class="admin-form">
+        <h3>Recruitment Status</h3>
+        <label style="display:flex;align-items:center;gap:10px;color:#4c463f;"><input id="recruitment-ended" type="checkbox" style="width:auto;"> Recruiting has ended — tell visitors to look out for next semester</label>
+        <div class="admin-form-btn-group"><button class="admin-form-btn" onclick="saveRecruitmentStatus()">Update Status</button></div>
+      </div>
+      <div class="admin-list">
+        <div class="admin-list-header"><div>Event</div><div>Date & Time</div><div>Room / Type</div><div>Actions</div></div>
+        <div id="events-list"></div>
+      </div>
+    </div>
+
+    <!-- Google Drive Photos Tab -->
+    <div id="settings-tab" class="admin-tab-content">
+      <div class="admin-form">
+        <h3>Google Drive Photos</h3>
+        <div class="admin-form-row">
+          <div class="admin-form-group">
+            <label for="drive-link-title">Album Title</label>
+            <input type="text" id="drive-link-title" placeholder="e.g., Spring Formal Photos" />
+          </div>
+          <div class="admin-form-group">
+            <label for="google-drive-link">Google Drive Folder Link</label>
+            <input type="url" id="google-drive-link" placeholder="https://drive.google.com/drive/folders/..." />
+          </div>
+        </div>
+        <p style="color: #aaa; margin-bottom: 18px;">The newest link is shown as the large folder preview. Older links automatically move into Chapter Highlights.</p>
+        <div class="admin-form-btn-group">
+          <button class="admin-form-btn" onclick="addDriveLink()">Add Drive Link</button>
+        </div>
+      </div>
+      <div class="admin-list">
+        <div class="admin-list-header">
+          <div>Album</div><div>Link</div><div>Display</div><div>Actions</div>
+        </div>
+        <div id="drive-links-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

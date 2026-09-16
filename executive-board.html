@@ -26,7 +26,7 @@
   <div class="inner">
     <div class="section-label">Leadership</div>
     <h1 class="section-title exec-board-title">Executive<br>Board</h1>
-    <div class="exec-spotlight">
+    <div class="exec-spotlight" id="exec-president-container">
       <div class="exec-spotlight-inner">
         <div class="exec-spotlight-label">President</div>
         <div class="exec-spotlight-grid">
@@ -48,9 +48,9 @@
     </div>
 
     <h2 class="exec-board-subhead">Vice presidents</h2>
-    <div class="exec-grid exec-grid--page">
+    <div class="exec-grid exec-grid--page" id="exec-grid-container">
       <div class="exec-card">
-        <img class="exec-photo exec-photo--circle" src="assets/images/exec/akhil.png" alt="Akhil Kodali" decoding="async" loading="lazy" />
+        <img class="exec-photo" src="assets/images/exec/akhil.png" alt="Akhil Kodali" decoding="async" loading="lazy" />
         <div class="exec-role">VP Internal</div>
         <div class="exec-name">Akhil Kodali</div>
         <div class="exec-major">Finance</div>
@@ -59,7 +59,7 @@
         </div>
       </div>
       <div class="exec-card">
-        <img class="exec-photo exec-photo--circle" src="assets/images/exec/niranjana.png" alt="Niranjana Arul" decoding="async" loading="lazy" />
+        <img class="exec-photo" src="assets/images/exec/niranjana.png" alt="Niranjana Arul" decoding="async" loading="lazy" />
         <div class="exec-role">VP External</div>
         <div class="exec-name">Niranjana Arulmanikandar</div>
         <div class="exec-major">Finance</div>
@@ -68,7 +68,7 @@
         </div>
       </div>
       <div class="exec-card">
-        <img class="exec-photo exec-photo--circle" src="assets/images/exec/matthew.png" alt="Matthew Stephen" decoding="async" loading="lazy" />
+        <img class="exec-photo" src="assets/images/exec/matthew.png" alt="Matthew Stephen" decoding="async" loading="lazy" />
         <div class="exec-role">VP Communications</div>
         <div class="exec-name">Matthew Stephen</div>
         <div class="exec-major">Healthcare Studies</div>
@@ -77,7 +77,7 @@
         </div>
       </div>
       <div class="exec-card">
-        <img class="exec-photo exec-photo--circle" src="assets/images/exec/daniel.png" alt="Daniel Abraham" decoding="async" loading="lazy" />
+        <img class="exec-photo" src="assets/images/exec/daniel.png" alt="Daniel Abraham" decoding="async" loading="lazy" />
         <div class="exec-role">VP Membership</div>
         <div class="exec-name">Daniel Abraham</div>
         <div class="exec-major">Finance and Psychology</div>
@@ -86,19 +86,13 @@
         </div>
       </div>
       <div class="exec-card">
-        <img class="exec-photo exec-photo--circle" src="assets/images/exec/mihira.png" alt="Mihira Kada" decoding="async" loading="lazy" />
+        <img class="exec-photo" src="assets/images/exec/mihira.png" alt="Mihira Kada" decoding="async" loading="lazy" />
         <div class="exec-role">VP Finance</div>
         <div class="exec-name">Mihira Kada</div>
         <div class="exec-major">Supply Chain Management and Business Analytics & AI</div>
         <div class="exec-bio">
           Heyyy! My name is Mihira Kada, and I am currently a senior at The University of Texas at Dallas. Over the past two years, PGN has become one of the most meaningful parts of my college experience — giving me professional growth and some of my closest friendships. As VPF, I’m grateful to help elevate our chapter and contribute to its continued growth and impact. Outside of PGN, I enjoy singing, dancing, getting creative, and exploring new things with my friends.
         </div>
-      </div>
-      <div class="exec-card">
-        <img class="exec-photo exec-photo--circle" src="assets/images/exec/renee.png" alt="Renée Menezes" decoding="async" loading="lazy" />
-        <div class="exec-role">President</div>
-        <div class="exec-name">Renée Menezes</div>
-        <div class="exec-major">Psychology and Business Administration</div>
       </div>
     </div>
 
@@ -118,6 +112,132 @@
   <a href="https://www.pgnleaders.org" class="footer-pgn-link">pgnleaders.org ↗</a>
 </footer>
 
-<script src="js/main.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module">
+  import { loadExecBoard } from './js/firebase-loaders.js';
+
+  const localPhotos = {
+    'Renée Menezes': 'assets/images/exec/renee.png',
+    'Renee Menezes': 'assets/images/exec/renee.png',
+    'Akhil Kodali': 'assets/images/exec/akhil.png',
+    'Niranjana Arul': 'assets/images/exec/niranjana.png',
+    'Niranjana Arulmanikandar': 'assets/images/exec/niranjana.png',
+    'Matthew Stephen': 'assets/images/exec/matthew.png',
+    'Daniel Abraham': 'assets/images/exec/daniel.png',
+    'Mihira Kada': 'assets/images/exec/mihira.png'
+  };
+
+  function normalizedName(name = '') {
+    return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  }
+
+  const defaultBios = new Map();
+  const originalPresidentName = document.querySelector('#exec-president-container .exec-spotlight-name')?.textContent.trim();
+  const originalPresidentBio = document.querySelector('#exec-president-container .exec-spotlight-bio')?.textContent.trim();
+  if (originalPresidentName && originalPresidentBio) {
+    defaultBios.set(normalizedName(originalPresidentName), originalPresidentBio);
+  }
+  document.querySelectorAll('#exec-grid-container .exec-card').forEach(card => {
+    const name = card.querySelector('.exec-name')?.textContent.trim();
+    const bio = card.querySelector('.exec-bio')?.textContent.trim();
+    if (name && bio) defaultBios.set(normalizedName(name), bio);
+  });
+
+  function memberBio(member) {
+    const bioAliases = {
+      'niranjana arul': 'niranjana arulmanikandar'
+    };
+    const name = normalizedName(member.name);
+    return member.bio || defaultBios.get(name) || defaultBios.get(bioAliases[name]) || '';
+  }
+
+  function officerPhoto(member, className) {
+    const photo = document.createElement('img');
+    photo.className = className;
+    photo.src = member.photoUrl || localPhotos[member.name] || 'assets/images/pgn-logo-wide.png';
+    photo.alt = member.name;
+    photo.decoding = 'async';
+    photo.loading = 'lazy';
+    return photo;
+  }
+
+  function renderPresident(member) {
+    const container = document.getElementById('exec-president-container');
+    const inner = document.createElement('div');
+    inner.className = 'exec-spotlight-inner';
+    const label = document.createElement('div');
+    label.className = 'exec-spotlight-label';
+    label.textContent = 'President';
+    const grid = document.createElement('div');
+    grid.className = 'exec-spotlight-grid';
+    const media = document.createElement('div');
+    media.className = 'exec-spotlight-media';
+    media.appendChild(officerPhoto(member, 'exec-photo exec-photo--spotlight'));
+    const personal = document.createElement('div');
+    personal.className = 'exec-spotlight-personal';
+    const name = document.createElement('div');
+    name.className = 'exec-spotlight-name';
+    name.textContent = member.name;
+    const role = document.createElement('div');
+    role.className = 'exec-spotlight-role';
+    role.textContent = member.role;
+    personal.append(name, role);
+    media.appendChild(personal);
+    const details = document.createElement('div');
+    details.className = 'exec-spotlight-bio-column';
+    const major = document.createElement('div');
+    major.className = 'exec-spotlight-major';
+    major.textContent = `Major: ${member.major || 'Not listed'}`;
+    details.appendChild(major);
+    const bioText = memberBio(member);
+    if (bioText) {
+      const bio = document.createElement('p');
+      bio.className = 'exec-spotlight-bio';
+      bio.textContent = bioText;
+      details.appendChild(bio);
+    }
+    grid.append(media, details);
+    inner.append(label, grid);
+    container.replaceChildren(inner);
+  }
+
+  function renderVicePresidents(members) {
+    const grid = document.getElementById('exec-grid-container');
+    grid.replaceChildren();
+    members.forEach(member => {
+      const card = document.createElement('div');
+      card.className = 'exec-card';
+      card.appendChild(officerPhoto(member, 'exec-photo'));
+      const role = document.createElement('div');
+      role.className = 'exec-role';
+      role.textContent = member.role;
+      const name = document.createElement('div');
+      name.className = 'exec-name';
+      name.textContent = member.name;
+      const major = document.createElement('div');
+      major.className = 'exec-major';
+      major.textContent = member.major || 'Major not listed';
+      card.append(role, name, major);
+      const bioText = memberBio(member);
+      if (bioText) {
+        const bio = document.createElement('div');
+        bio.className = 'exec-bio';
+        bio.textContent = bioText;
+        card.appendChild(bio);
+      }
+      grid.appendChild(card);
+    });
+    if (!members.length) grid.textContent = 'No vice presidents are currently assigned.';
+  }
+
+  async function renderCurrentExecBoard() {
+    const members = await loadExecBoard();
+    const president = members.find(member => member.role === 'President');
+    if (president) renderPresident(president);
+    renderVicePresidents(members.filter(member => member.role !== 'President'));
+  }
+
+  renderCurrentExecBoard();
+</script>
 </body>
 </html>

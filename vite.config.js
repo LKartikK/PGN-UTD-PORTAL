@@ -11,6 +11,7 @@ export default defineConfig({
         events: "events.html",
         "executive-board": "executive-board.html",
         portal: "portal.html",
+        admin: "admin.html",
       },
     },
   },

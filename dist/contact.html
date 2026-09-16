@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact Us — PGN UTD</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/assets/contact-BnB6COJ1.js"></script>
+  <script type="module" crossorigin src="/assets/contact-DK6CaVov.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
-  <link rel="stylesheet" crossorigin href="/assets/styles-aIm6jgtR.css">
+  <link rel="modulepreload" crossorigin href="/assets/main-BjBzTbbl.js">
+  <link rel="stylesheet" crossorigin href="/assets/styles-DelJZp94.css">
 </head>
 <body>
 
@@ -94,11 +95,12 @@
       </div>
       <div>
         <div id="contact-form" class="interest-form">
-          <input type="text" placeholder="Your name" />
-          <input type="email" placeholder="Email" />
-          <textarea placeholder="Your message" rows="5"></textarea>
+          <input type="text" id="contact-name" placeholder="Your name" />
+          <input type="email" id="contact-email" placeholder="Email" />
+          <textarea id="contact-message" placeholder="Your message" rows="5"></textarea>
           <button type="button" id="contact-send-btn" class="submit-btn" onclick="handleContactSubmit()">Send message →</button>
-          <div id="contact-submit-confirm" class="submit-confirm">Thanks — we’ll get back to you soon.</div>
+          <div id="contact-form-status" class="contact-form-status" role="alert" aria-live="polite"></div>
+          <div id="contact-submit-confirm" class="submit-confirm" role="status" aria-live="polite">Thanks — your message was sent. We’ll get back to you soon.</div>
         </div>
       </div>
     </div>
@@ -230,7 +232,5 @@
   <a href="https://www.pgnleaders.org" class="footer-pgn-link">pgnleaders.org ↗</a>
 </footer>
 
-<script src="js/main.js"></script>
 </body>
 </html>
-

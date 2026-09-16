@@ -3,7 +3,8 @@
   <div class="inner">
     <div class="section-label">Life in PGN</div>
     <h2 class="section-title">Events &<br>Programming</h2>
-    <div class="events-grid">
+    <div id="recruitment-status" style="display:none;"></div>
+    <div class="events-grid" id="recruitment-events-grid">
       <div class="event-card">
         <div class="event-tag-bar gold"></div>
         <div class="event-body">
@@ -65,3 +66,87 @@
     </div>
   </div>
 </section>
+
+<style>
+  .recruitment-ended-message {
+    max-width: 780px;
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--black-soft);
+    border: 1px solid rgba(28, 27, 25, 0.1);
+    border-top: 4px solid var(--gold);
+    border-radius: 10px;
+    font-family: var(--font-condensed);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .event-details {
+    margin: 0.75rem 0;
+    color: var(--red);
+    font-family: var(--font-condensed);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+</style>
+
+<script type="module">
+  import { loadRecruitmentEvents } from './js/firebase-loaders.js';
+
+  function formatEventDate(date, time) {
+    if (!date) return 'Date TBD';
+    const parsed = new Date(`${date}T${time || '12:00'}`);
+    const dateText = new Intl.DateTimeFormat('en-US', {
+      weekday: 'short', month: 'long', day: 'numeric', year: 'numeric'
+    }).format(parsed);
+    if (!time) return dateText;
+    const timeText = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric', minute: '2-digit'
+    }).format(parsed);
+    return `${dateText} · ${timeText}`;
+  }
+
+  async function renderRecruitmentEvents() {
+    const { events, recruitmentEnded } = await loadRecruitmentEvents();
+    const grid = document.getElementById('recruitment-events-grid');
+    const status = document.getElementById('recruitment-status');
+
+    if (recruitmentEnded) {
+      grid.style.display = 'none';
+      status.style.display = 'block';
+      status.className = 'recruitment-ended-message';
+      status.textContent = 'Recruiting has ended. Please look out for the next semester!';
+      return;
+    }
+
+    if (!events.length) return;
+    status.style.display = 'none';
+    grid.replaceChildren();
+    events.forEach((event, index) => {
+      const card = document.createElement('div');
+      card.className = 'event-card';
+      const bar = document.createElement('div');
+      bar.className = `event-tag-bar${index % 2 ? ' gold' : ''}`;
+      const body = document.createElement('div');
+      body.className = 'event-body';
+      const type = document.createElement('div');
+      type.className = 'event-type';
+      type.textContent = event.type || 'Recruitment';
+      const title = document.createElement('div');
+      title.className = 'event-title';
+      title.textContent = event.title || 'Recruiting Event';
+      const details = document.createElement('div');
+      details.className = 'event-details';
+      details.textContent = `${formatEventDate(event.date, event.time)} · ${event.room || 'Room TBD'}`;
+      const description = document.createElement('div');
+      description.className = 'event-desc';
+      description.textContent = event.description || '';
+      body.append(type, title, details, description);
+      card.append(bar, body);
+      grid.appendChild(card);
+    });
+  }
+
+  renderRecruitmentEvents();
+</script>

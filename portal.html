@@ -9,6 +9,149 @@
 <style>
   /* Portal page spacing so fixed nav doesn't overlap content */
   body { background: var(--black-mid); }
+  .page-portal .portal-gate {
+    grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
+  }
+  .page-portal .portal-login-box {
+    width: 100%;
+    max-width: 560px;
+    justify-self: end;
+    padding: 3.25rem;
+    border-top-width: 5px;
+  }
+  .page-portal .portal-login-box h4 {
+    font-size: 2.25rem;
+  }
+  .page-portal .portal-login-box p {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+  .page-portal .portal-login-box .form-group label {
+    font-size: 0.88rem;
+  }
+  .page-portal .portal-login-box .form-group input {
+    min-height: 58px;
+    font-size: 1.05rem;
+    padding: 0.9rem 1.1rem;
+  }
+  .page-portal .portal-login-box .login-btn {
+    min-height: 56px;
+    font-size: 1rem;
+  }
+  @media (max-width: 850px) {
+    .page-portal .portal-gate {
+      grid-template-columns: 1fr;
+    }
+    .page-portal .portal-login-box {
+      max-width: none;
+      justify-self: stretch;
+      padding: 2.25rem;
+    }
+  }
+  .page-portal .photo-link-btn {
+    display: flex !important;
+    align-items: center;
+    min-height: 96px;
+    background: #fff !important;
+    border-color: rgba(28, 27, 25, 0.12) !important;
+    color: var(--white) !important;
+    border-radius: 14px !important;
+    padding: 1.35rem 1.5rem !important;
+    box-shadow: 0 12px 30px rgba(28, 27, 25, 0.07);
+  }
+  .page-portal .photo-link-btn span:last-child {
+    margin-left: auto;
+    float: none !important;
+    color: var(--gold) !important;
+  }
+  .page-portal .photo-link-btn:hover {
+    border-color: rgba(184, 0, 0, 0.35) !important;
+    transform: translateY(-1px);
+  }
+
+  /* Shared portal card language. */
+  .page-portal #portal-content {
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.34);
+    border: 1px solid rgba(28, 27, 25, 0.08);
+    border-radius: 18px;
+  }
+  .page-portal .portal-content-header {
+    margin-bottom: 1.25rem;
+  }
+  .page-portal .portal-tabs {
+    gap: 0.75rem;
+    border-bottom: 0;
+    margin-bottom: 1.5rem;
+  }
+  .page-portal .portal-tab {
+    border: 1px solid rgba(28, 27, 25, 0.12);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.7rem 1.2rem;
+    margin-bottom: 0;
+  }
+  .page-portal .portal-tab.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .page-portal .directory-section {
+    margin-bottom: 2rem;
+  }
+  .page-portal .class-title,
+  .page-portal .portal-tab-content > h4 {
+    color: var(--white);
+    font-family: var(--font-condensed);
+    font-size: 1.3rem;
+    margin: 0 0 1rem !important;
+  }
+  .page-portal .member-directory {
+    gap: 1rem;
+  }
+  .page-portal .dir-card {
+    min-height: 108px;
+    padding: 1.25rem;
+    border-radius: 14px;
+    border-color: rgba(28, 27, 25, 0.1);
+    box-shadow: 0 10px 26px rgba(28, 27, 25, 0.06);
+  }
+  .page-portal .dir-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.15rem;
+  }
+  .page-portal .dir-name {
+    font-size: 1.05rem;
+  }
+  .page-portal .drive-heading-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .page-portal .drive-embed-wrap {
+    background: #fff;
+    border-color: rgba(28, 27, 25, 0.1);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(28, 27, 25, 0.07);
+  }
+  .page-portal #tab-admin {
+    overflow: hidden;
+    background: #ebe5dd;
+    border-radius: 14px;
+  }
+  @media (max-width: 700px) {
+    .page-portal #portal-content {
+      padding: 1.1rem;
+    }
+    .page-portal .portal-tabs {
+      flex-wrap: wrap;
+    }
+    .page-portal .photo-link-btn {
+      min-height: 80px;
+    }
+  }
 </style>
 </head>
 <body class="page-portal">
@@ -51,8 +194,8 @@
       
       <div class="portal-login-box">
         <div id="login-fields">
-          <h4>Member Login</h4>
-          <p>Enter the current chapter password.</p>
+          <h4>Chapter Login</h4>
+          <p>Enter the brothers or executive password.</p>
           <div class="form-group">
             <label>Chapter Password</label>
             <input type="password" id="portal-pass" placeholder="••••••••" />
@@ -72,135 +215,18 @@
       <div class="portal-tabs">
         <button class="portal-tab active" onclick="switchTab(this, 'tab-directory')">Directory</button>
         <button class="portal-tab" onclick="switchTab(this, 'tab-photos')">Photos</button>
+        <button id="portal-admin-tab" class="portal-tab" style="display: none;" onclick="switchTab(this, 'tab-admin')">Admin Controls</button>
       </div>
 
       <div id="tab-directory" class="portal-tab-content active">
-        <div class="directory-section">
-          <h3 class="class-title">Alpha Class</h3>
-          <div class="member-directory">
-            <div class="dir-card"><div class="dir-avatar">AV</div><div><div class="dir-name">Aaron Varghese</div><div class="dir-email">No Email</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AJ</div><div><div class="dir-name">Akshar Jothi</div><div class="dir-email">aksharjothi@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AA</div><div><div class="dir-name">Albert Alexis</div><div class="dir-email">albertalexis28@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AL</div><div><div class="dir-name">Aman Lund</div><div class="dir-email">No Email</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AG</div><div><div class="dir-name">Aneela George</div><div class="dir-email">aneelaggeorge24@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AB</div><div><div class="dir-name">Anish Beeram</div><div class="dir-email">anishbeeram@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AM</div><div><div class="dir-name">Ankiita Murali</div><div class="dir-email">ankiita.murali@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">DA</div><div><div class="dir-name">Danya Abdelhadi</div><div class="dir-email">No Email</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">EM</div><div><div class="dir-name">Ephraim Mathews</div><div class="dir-email">ephraimmathews2@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">GS</div><div><div class="dir-name">Gayathiri Sureshkumar</div><div class="dir-email">gayathiris812@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">KS</div><div><div class="dir-name">Kavya Srinivas</div><div class="dir-email">Kavyautd@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">LS</div><div><div class="dir-name">Lucky Soma</div><div class="dir-email">lakshitasoma@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MK</div><div><div class="dir-name">Mihira Kada</div><div class="dir-email">mihirakada@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">NJ</div><div><div class="dir-name">Noyal John</div><div class="dir-email">noyaljohn1624@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">OM</div><div><div class="dir-name">Om More</div><div class="dir-email">om.more.2005@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">PA</div><div><div class="dir-name">Pranav Athreya</div><div class="dir-email">No Email</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RJ</div><div><div class="dir-name">Riddhi Jain</div><div class="dir-email">riddhi.j.jain@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RN</div><div><div class="dir-name">Rupali Nagendra</div><div class="dir-email">No Email</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SL</div><div><div class="dir-name">Sahil Lalani</div><div class="dir-email">sahil.lalaniali@gmail.com</div><div class="dir-major-tag">Alpha</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">VJ</div><div><div class="dir-name">Vignes Jeevanandam</div><div class="dir-email">No Email</div><div class="dir-major-tag">Alpha</div></div></div>
-          </div>
-        </div>
-
-        <div class="directory-section">
-          <h3 class="class-title">Beta Class</h3>
-          <div class="member-directory">
-            <div class="dir-card"><div class="dir-avatar">AN</div><div><div class="dir-name">Aditri Nasani</div><div class="dir-email">aditri.nasani@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AK</div><div><div class="dir-name">Akhil Koladi</div><div class="dir-email">Akhil.varun9@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AB</div><div><div class="dir-name">Anoushka Bobba</div><div class="dir-email">anoushkabobba@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AD</div><div><div class="dir-name">Ari Dashora</div><div class="dir-email">dashora.aryaman@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">BT</div><div><div class="dir-name">Brahmani Tirumalaraju</div><div class="dir-email">No Email</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">DA</div><div><div class="dir-name">Daniel Abraham</div><div class="dir-email">danbrahm7279@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">JB</div><div><div class="dir-name">Johanna Biju</div><div class="dir-email">johannabiju@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MG</div><div><div class="dir-name">Madhu Govind</div><div class="dir-email">Madhugovind2006@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MP</div><div><div class="dir-name">Mira Prabakar</div><div class="dir-email">mridhulaprabakar@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">NY</div><div><div class="dir-name">Nathan Yee</div><div class="dir-email">No Email</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RM</div><div><div class="dir-name">Renee Menezes</div><div class="dir-email">renee.menezes@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RP</div><div><div class="dir-name">Riya Patel</div><div class="dir-email">patelr2106@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SP</div><div><div class="dir-name">Sid Phadke</div><div class="dir-email">No Email</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SS</div><div><div class="dir-name">Sree Shankar</div><div class="dir-email">sreeshankar717@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">TJ</div><div><div class="dir-name">Theresa Jagan</div><div class="dir-email">theresajagan1@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">VP</div><div><div class="dir-name">Vaibhav Pathy</div><div class="dir-email">vibesrx6@gmail.com</div><div class="dir-major-tag">Beta</div></div></div>
-          </div>
-        </div>
-
-        <div class="directory-section">
-          <h3 class="class-title">Gamma Class</h3>
-          <div class="member-directory">
-            <div class="dir-card"><div class="dir-avatar">AA</div><div><div class="dir-name">Anirudh Arjunan</div><div class="dir-email">Anirudh.Arjunan@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">CV</div><div><div class="dir-name">Chaitrika Voruganti</div><div class="dir-email">chaitrikavoruganti@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">EC</div><div><div class="dir-name">Ethan Chen</div><div class="dir-email">ethannichen@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">HR</div><div><div class="dir-name">Harris Rahman</div><div class="dir-email">harrisrahman333@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">JA</div><div><div class="dir-name">JesuJoba Adefila</div><div class="dir-email">jesujoba2006@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">KJ</div><div><div class="dir-name">Kaitlyn Jose</div><div class="dir-email">kaitlynrjose@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MS</div><div><div class="dir-name">Matthew Stephen</div><div class="dir-email">matthewtstephen@yahoo.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">NA</div><div><div class="dir-name">Niranjana Arul</div><div class="dir-email">niranjana2024@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">OW</div><div><div class="dir-name">Osman Werner</div><div class="dir-email">owerner5249@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">PR</div><div><div class="dir-name">Preethi Ram</div><div class="dir-email">preethi.pr.net@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RK</div><div><div class="dir-name">Rohit Kondameda</div><div class="dir-email">rohit.kondameda@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SS</div><div><div class="dir-name">Sahil Sethi</div><div class="dir-email">sahil777s2006@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SR</div><div><div class="dir-name">Sarrinah Rafique</div><div class="dir-email">sarrinah.rafique@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SS</div><div><div class="dir-name">Shubham Sanikere</div><div class="dir-email">shubhamsanikere.student@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SV</div><div><div class="dir-name">Srinidhi Valathappan</div><div class="dir-email">srinidhi.valath@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SM</div><div><div class="dir-name">Swaroop Malkhede</div><div class="dir-email">swaroop.malkhede@gmail.com</div><div class="dir-major-tag">Gamma</div></div></div>
-          </div>
-        </div>
-
-        <div class="directory-section">
-          <h3 class="class-title">Delta Class</h3>
-          <div class="member-directory">
-            <div class="dir-card"><div class="dir-avatar">AI</div><div><div class="dir-name">Anjali Iyer</div><div class="dir-email">anjaliiy3@gmail.com</div><div class="dir-major-tag">Healthcare Management</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AG</div><div><div class="dir-name">Anusha Gade</div><div class="dir-email">anushagadee@gmail.com</div><div class="dir-major-tag">Finance</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AR</div><div><div class="dir-name">Arjun Ramesh</div><div class="dir-email">ramesh.arjun2006@gmail.com</div><div class="dir-major-tag">Computer Information Systems & Technology</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AA</div><div><div class="dir-name">Ashrithaa Adibhatla</div><div class="dir-email">ashrithaaadibhatla@gmail.com</div><div class="dir-major-tag">Neuroscience</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">AB</div><div><div class="dir-name">Avani Basrai</div><div class="dir-email">basraiavani@gmail.com</div><div class="dir-major-tag">Biology</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">BG</div><div><div class="dir-name">Biri González-Méndez</div><div class="dir-email">gonzalezmendezbiridiana@gmail.com</div><div class="dir-major-tag">Healthcare Studies</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">DC</div><div><div class="dir-name">Dadne Candelas</div><div class="dir-email">dadnecandelas1@gmail.com</div><div class="dir-major-tag">Business Administration</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">IC</div><div><div class="dir-name">Ivan Canales</div><div class="dir-email">canalesivan377@gmail.com</div><div class="dir-major-tag">Accounting</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">JV</div><div><div class="dir-name">Joanna Virippil</div><div class="dir-email">joannavirippil@gmail.com</div><div class="dir-major-tag">Computer Information Systems & Technology</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">KK</div><div><div class="dir-name">Kartik Kujala</div><div class="dir-email">kartikkujala@gmail.com</div><div class="dir-major-tag">Computer Science</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MT</div><div><div class="dir-name">Mahit Tadepalli</div><div class="dir-email">mahitt@gmail.com</div><div class="dir-major-tag">Business Analytics & AI</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MC</div><div><div class="dir-name">Manish Chemata</div><div class="dir-email">chematamanish@gmail.com</div><div class="dir-major-tag">Computer Science</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">MT</div><div><div class="dir-name">Monica Tupurani</div><div class="dir-email">tupuranim@gmail.com</div><div class="dir-major-tag">Healthcare Studies</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">NT</div><div><div class="dir-name">Nikhita Thirukonda</div><div class="dir-email">nthirukonda@gmail.com</div><div class="dir-major-tag">Healthcare Studies</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RJ</div><div><div class="dir-name">Rashi Jha</div><div class="dir-email">jhar7605@gmail.com</div><div class="dir-major-tag">Business Analytics & AI</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">RR</div><div><div class="dir-name">Reshika Rajkumar</div><div class="dir-email">Reshika.AlandurViswanathanRajkumar@utdallas.edu</div><div class="dir-major-tag">Accounting</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">ST</div><div><div class="dir-name">Saheb Triguni</div><div class="dir-email">triguni.saheb@gmail.com</div><div class="dir-major-tag">Finance</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SM</div><div><div class="dir-name">Sai Manchikanti</div><div class="dir-email">saijagadish07@gmail.com</div><div class="dir-major-tag">Computer Information Systems & Technology and Finance</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">SV</div><div><div class="dir-name">Sana Virani</div><div class="dir-email">sana_virani@yahoo.com</div><div class="dir-major-tag">Healthcare Studies</div></div></div>
-            <div class="dir-card"><div class="dir-avatar">ZL</div><div><div class="dir-name">Zaha Lakhani</div><div class="dir-email">zahalakhani@gmail.com</div><div class="dir-major-tag">Healthcare Management and Business Analytics & AI</div></div></div>
-          </div>
-        </div>
+        <div id="directory-container">Loading directory...</div>
       </div>
 
       <div id="tab-photos" class="portal-tab-content">
-        <h4 style="margin-top: 0; margin-bottom: 10px;">
-          <a href="https://drive.google.com/drive/folders/1SXuIsqk8LYlLmCPspnfKwzLvvCsegu9M" target="_blank" class="drive-heading-link">Big Little Photos <span style="font-size: 0.8em; color: #d4af37;">↗</span></a>
-        </h4>
-        <div class="drive-embed-wrap">
-          <iframe
-            class="drive-embed"
-            src="https://drive.google.com/embeddedfolderview?id=1SXuIsqk8LYlLmCPspnfKwzLvvCsegu9M#grid"
-            title="Big Little Photos — Google Drive"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
-          </iframe>
-        </div>
-
-        <h4 style="margin-top: 0; margin-bottom: 10px;">
-          <a href="https://drive.google.com/drive/folders/1MgrnxkqXL9UNCgzJBjrlDdnlQq5RgnRe" target="_blank" class="drive-heading-link">More Big Little Photos <span style="font-size: 0.8em; color: #d4af37;">↗</span></a>
-        </h4>
-        <div class="drive-embed-wrap">
-          <iframe
-            class="drive-embed"
-            src="https://drive.google.com/embeddedfolderview?id=1MgrnxkqXL9UNCgzJBjrlDdnlQq5RgnRe#grid"
-            title="More Big Little Photos — Google Drive"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
-          </iframe>
-        </div>
+        <div id="drive-preview-container">Loading Google Drive preview...</div>
 
         <h4 style="margin-top: 0; margin-bottom: 15px;">Chapter Highlights (Google Photos)</h4>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px;">
+        <div id="chapter-highlights-links" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px;">
           <a href="https://photos.app.goo.gl/GHjK2os5ez8Hr18g6" target="_blank" class="photo-link-btn" style="display: block; background: #111; border: 1px solid #333; padding: 15px; border-radius: 8px; color: #fff; text-decoration: none; transition: 0.2s;">
             <span style="font-size: 1.2rem; margin-right: 10px;">📸</span> New Chapter Album <span style="float: right; color: #d4af37; font-weight: 500;">View Album →</span>
           </a>
@@ -219,15 +245,25 @@
 
         <p class="portal-note">* Photos are pulled directly from the chapter Google Drive and Google Photos.</p>
       </div>
+
+      <div id="tab-admin" class="portal-tab-content">
+        <iframe
+          id="admin-controls-frame"
+          title="PGN Executive Admin Controls"
+          style="width: 100%; min-height: 1100px; border: 0; background: #ebe5dd; border-radius: 8px;"
+          loading="lazy">
+        </iframe>
+      </div>
     </div>
   </div>
 </section>
 
-<script src="js/main.js"></script>
+<script type="module" src="js/main.js"></script>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, collection, onSnapshot, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyB4MaSbpYbFVcnLjhGAg4T0y3UYMktwUUE",
@@ -240,44 +276,283 @@
   };
 
   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
   const db = getFirestore(app);
 
-  window.attemptLogin = async () => {
+  // A single Firebase Authentication account is shared by chapter members.
+  // Create this user once in Firebase Authentication; never store its password
+  // in Firestore or in this repository.
+  const MEMBER_ACCOUNT_EMAIL = "portal@pgnutd.org";
+  const PORTAL_PASSWORD = "redrose";
+  const ADMIN_ACCOUNT_EMAIL = "vpcommunicationpgnutd@gmail.com";
+  const ADMIN_PASSWORD = "goldrose";
+  const DEFAULT_DRIVE_LINKS = [
+    { id: 'big-little', title: 'Big Little Photos', url: 'https://drive.google.com/drive/folders/1SXuIsqk8LYlLmCPspnfKwzLvvCsegu9M' },
+    { id: 'more-big-little', title: 'More Big Little Photos', url: 'https://drive.google.com/drive/folders/1MgrnxkqXL9UNCgzJBjrlDdnlQq5RgnRe' }
+  ];
+
+  function setPortalVisible(isSignedIn) {
+    document.getElementById('portal-gate').style.display = isSignedIn ? 'none' : 'flex';
+    document.getElementById('portal-content').style.display = isSignedIn ? 'block' : 'none';
+  }
+
+  function showAdminControls() {
+    setPortalVisible(true);
+    const adminTab = document.getElementById('portal-admin-tab');
+    adminTab.style.display = '';
+    document.getElementById('admin-controls-frame').src = 'admin.html';
+    window.switchTab(adminTab, 'tab-admin');
+  }
+
+  function friendlyAuthError(error) {
+    if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(error?.code)) {
+      return "Incorrect chapter password.";
+    }
+    if (error?.code === "auth/operation-not-allowed") {
+      return "Portal login is not enabled yet. Enable Email/Password in Firebase Authentication.";
+    }
+    if (error?.code === "auth/too-many-requests") return "Too many attempts. Please wait and try again.";
+    return "Unable to sign in right now. Please try again.";
+  }
+
+  function driveFolderId(url) {
+    try {
+      const parsed = new URL(url);
+      const folderMatch = parsed.pathname.match(/\/folders\/([^/]+)/);
+      return folderMatch?.[1] || parsed.searchParams.get('id');
+    } catch {
+      return null;
+    }
+  }
+
+  function driveHighlightCard(link) {
+    const anchor = document.createElement('a');
+    anchor.className = 'photo-link-btn drive-dynamic-link';
+    anchor.href = link.url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    const icon = document.createElement('span');
+    icon.style.cssText = 'font-size:1.2rem;margin-right:10px;';
+    icon.textContent = '📁';
+    const title = document.createTextNode(link.title);
+    const action = document.createElement('span');
+    action.style.fontWeight = '500';
+    action.textContent = 'View Album →';
+    anchor.append(icon, title, action);
+    return anchor;
+  }
+
+  async function loadDriveLinks() {
+    try {
+      const settingsDoc = await getDoc(doc(db, 'settings', 'portal'));
+      const settings = settingsDoc.exists() ? settingsDoc.data() : {};
+      const links = Array.isArray(settings.driveLinks)
+        ? settings.driveLinks
+        : DEFAULT_DRIVE_LINKS;
+      const previewContainer = document.getElementById('drive-preview-container');
+      const highlights = document.getElementById('chapter-highlights-links');
+      highlights.querySelectorAll('.drive-dynamic-link').forEach(link => link.remove());
+      previewContainer.replaceChildren();
+
+      const newest = links[links.length - 1];
+      if (newest) {
+        const heading = document.createElement('h4');
+        const headingLink = document.createElement('a');
+        headingLink.className = 'drive-heading-link';
+        headingLink.href = newest.url;
+        headingLink.target = '_blank';
+        headingLink.rel = 'noopener noreferrer';
+        headingLink.textContent = `${newest.title} ↗`;
+        heading.appendChild(headingLink);
+        previewContainer.appendChild(heading);
+
+        const folderId = driveFolderId(newest.url);
+        if (folderId) {
+          const wrap = document.createElement('div');
+          wrap.className = 'drive-embed-wrap';
+          const frame = document.createElement('iframe');
+          frame.className = 'drive-embed';
+          frame.src = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}#grid`;
+          frame.title = `${newest.title} — Google Drive`;
+          frame.loading = 'lazy';
+          frame.referrerPolicy = 'no-referrer-when-downgrade';
+          wrap.appendChild(frame);
+          previewContainer.appendChild(wrap);
+        } else {
+          previewContainer.appendChild(driveHighlightCard(newest));
+        }
+      } else {
+        previewContainer.textContent = 'No Google Drive folders have been added yet.';
+      }
+
+      links.slice(0, -1).forEach(link => {
+        highlights.insertBefore(driveHighlightCard(link), highlights.firstChild);
+      });
+    } catch (error) {
+      console.error('Load Drive links error:', error);
+      document.getElementById('drive-preview-container').textContent = 'Unable to load Google Drive folders.';
+    }
+  }
+
+  let directoryUnsubscribers = [];
+
+  function stopPortalDirectory() {
+    directoryUnsubscribers.forEach(unsubscribe => unsubscribe());
+    directoryUnsubscribers = [];
+    document.getElementById('directory-container').textContent = 'Loading directory...';
+  }
+
+  // Keep the directory current when Admin Controls or another tab changes data.
+  function loadPortalDirectory() {
+    stopPortalDirectory();
+    let classesSnap;
+    let brothersSnap;
+    let stopped = false;
+
+    function renderDirectory() {
+      if (stopped || !classesSnap || !brothersSnap) return;
+      // Older records without a status are treated as active.
+
+      // Map brothers to classes
+      const brothersByClass = {};
+      brothersSnap.forEach(doc => {
+        const brother = doc.data();
+        if (brother.status && brother.status !== 'active') return;
+        if (!brothersByClass[brother.classId]) {
+          brothersByClass[brother.classId] = [];
+        }
+        brothersByClass[brother.classId].push({
+          name: brother.name,
+          email: brother.email || 'No Email',
+          major: brother.major || 'Undeclared'
+        });
+      });
+
+      // Render directory by class
+      let html = '';
+      const classesArray = [];
+      classesSnap.forEach(doc => {
+        classesArray.push({ id: doc.id, ...doc.data() });
+      });
+      classesArray.sort((a, b) => {
+        const aTime = a.createdAt?.toMillis?.() || new Date(a.createdAt || 0).getTime() || 0;
+        const bTime = b.createdAt?.toMillis?.() || new Date(b.createdAt || 0).getTime() || 0;
+        return aTime - bTime;
+      });
+
+      classesArray.forEach(cls => {
+        const members = brothersByClass[cls.id] || [];
+        if (members.length > 0) {
+          html += `<div class="directory-section"><h3 class="class-title">${cls.name}</h3><div class="member-directory">`;
+          members.forEach(m => {
+            const initials = m.name.split(' ').map(n => n.charAt(0)).join('');
+            html += `<div class="dir-card"><div class="dir-avatar">${initials}</div><div><div class="dir-name">${m.name}</div><div class="dir-email">${m.email}</div><div class="dir-major-tag">${m.major}</div></div></div>`;
+          });
+          html += `</div></div>`;
+        }
+      });
+
+      document.getElementById('directory-container').innerHTML = html || '<p>No active brothers found.</p>';
+    }
+
+    function handleDirectoryError(error) {
+      stopped = true;
+      stopPortalDirectory();
+      console.error('Load directory error:', error);
+      const message = error?.code === 'permission-denied'
+        ? 'Directory access is unavailable. Please contact a chapter administrator.'
+        : 'The directory could not be loaded. Please try again.';
+      document.getElementById('directory-container').innerHTML = `<p style="color: #c00;"><strong>${message}</strong></p>`;
+    }
+
+    directoryUnsubscribers = [
+      onSnapshot(collection(db, 'classes'), snapshot => {
+        classesSnap = snapshot;
+        renderDirectory();
+      }, handleDirectoryError),
+      onSnapshot(collection(db, 'brothers'), snapshot => {
+        brothersSnap = snapshot;
+        renderDirectory();
+      }, handleDirectoryError)
+    ];
+  }
+
+  window.attemptLogin = async function() {
     const passInput = document.getElementById('portal-pass').value.trim();
     const err = document.getElementById('portal-error');
-    if (!passInput) return;
+    if (!passInput) {
+      err.textContent = "Enter the chapter password.";
+      err.classList.add('show');
+      return;
+    }
+
+    // The same login routes executives to the admin controls.
+    if (passInput === ADMIN_PASSWORD) {
+      sessionStorage.setItem('pgnAdminAccess', 'granted');
+      showAdminControls();
+      try {
+        await signInWithEmailAndPassword(auth, ADMIN_ACCOUNT_EMAIL, ADMIN_PASSWORD);
+      } catch (error) {
+        // The hard-coded gate can still open Admin. Database writes will show a
+        // permission error until the matching Firebase admin user is configured.
+        console.error('Admin Firebase sign-in:', error);
+      }
+      return;
+    }
+
+    // Reject typos locally. This avoids sending repeated invalid sign-in
+    // requests to Firebase, which can trigger its temporary rate limit.
+    if (passInput !== PORTAL_PASSWORD) {
+      err.textContent = "Incorrect chapter password.";
+      err.classList.add('show');
+      return;
+    }
 
     try {
-      const settingsDoc = await getDoc(doc(db, "settings", "portal"));
-      if (settingsDoc.exists() && settingsDoc.data().masterPassword.trim() === passInput) {
-        document.getElementById('portal-gate').style.display = 'none';
-        document.getElementById('portal-content').style.display = 'block';
-        err.classList.remove('show');
-      } else {
-        err.textContent = "Incorrect chapter password.";
-        err.classList.add('show');
-      }
+      await signInWithEmailAndPassword(auth, MEMBER_ACCOUNT_EMAIL, PORTAL_PASSWORD);
+      err.classList.remove('show');
     } catch (error) {
-      const code = error?.code ? String(error.code) : "";
-      const msg = error?.message ? String(error.message) : String(error);
-      if (code.includes("permission-denied")) {
-        err.textContent =
-          "Portal database blocked (permission denied). Update Firestore rules to allow read on settings/portal.";
-      } else {
-        err.textContent = `Database error${code ? ` (${code})` : ""}: ${msg}`;
-      }
+      err.textContent = friendlyAuthError(error);
       err.classList.add('show');
       console.error(error);
     }
   };
 
-  window.logout = () => {
-    document.getElementById('portal-gate').style.display = 'flex';
-    document.getElementById('portal-content').style.display = 'none';
+  window.logout = async () => {
+    // Clear local admin access before Firebase emits its signed-out state;
+    // otherwise the auth listener can briefly reopen the embedded admin gate.
+    stopPortalDirectory();
+    sessionStorage.removeItem('pgnAdminAccess');
+    document.getElementById('portal-admin-tab').style.display = 'none';
+    document.getElementById('admin-controls-frame').removeAttribute('src');
     document.getElementById('portal-pass').value = '';
+    document.getElementById('portal-error').classList.remove('show');
+    setPortalVisible(false);
+
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error('Portal logout error:', error);
+    } finally {
+      setPortalVisible(false);
+      document.getElementById('portal-gate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
+
+  onAuthStateChanged(auth, async (user) => {
+    const isMember = user?.email === MEMBER_ACCOUNT_EMAIL;
+    const isAdmin = user?.email === ADMIN_ACCOUNT_EMAIL || sessionStorage.getItem('pgnAdminAccess') === 'granted';
+    setPortalVisible(isMember || isAdmin);
+    if (!isMember && !isAdmin) stopPortalDirectory();
+    if (isMember) {
+      await Promise.all([loadPortalDirectory(), loadDriveLinks()]);
+    }
+    if (isAdmin) {
+      await Promise.all([loadPortalDirectory(), loadDriveLinks()]);
+      showAdminControls();
+    }
+  });
 </script>
 
 </body>
 </html>
-
