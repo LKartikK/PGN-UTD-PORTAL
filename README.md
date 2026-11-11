@@ -15,11 +15,10 @@ pgn-utd/
 
 ## How to Edit
 
-### Change the portal password
-Open `js/main.js` and update this line at the top:
-```js
-const PORTAL_PASSWORD = "pgnutd2025";
-```
+### Change login passwords
+Manage the member and executive passwords in Firebase Authentication. Never
+put passwords in source code or frontend environment variables. See
+[ADMIN_SETUP.md](ADMIN_SETUP.md) for account details.
 
 ### Add a new class to the Lineage section
 Copy a `class-block` div in `index.html` and fill in the brother names.

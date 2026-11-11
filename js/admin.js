@@ -193,15 +193,11 @@ async function synchronizeMembership(classesSnap) {
   return membershipSyncPromise;
 }
 
-// Executive gate password. This is intentionally separate from the Brothers
-// Portal password. The matching Firebase Authentication user must use the same
-// password so authenticated Firestore and Storage writes remain protected.
+// Firebase verifies the entered password before granting admin access.
 const ADMIN_EMAIL = 'vpcommunicationpgnutd@gmail.com';
-const ADMIN_PASSWORD = 'goldrose';
 
 function openAdminPanel() {
   currentUser.isExec = true;
-  sessionStorage.setItem('pgnAdminAccess', 'granted');
   document.getElementById('admin-login-gate').style.display = 'none';
   document.getElementById('admin-panel').style.display = 'block';
   document.getElementById('admin-password').value = '';
@@ -220,28 +216,18 @@ window.adminLogin = async () => {
 
   if (!passInput) return;
 
-  if (passInput !== ADMIN_PASSWORD) {
-    err.textContent = 'Incorrect exec password.';
-    err.classList.add('show');
-    return;
-  }
-
-  // The requested admin gate is a direct string comparison. Open immediately;
-  // Firebase authentication below is only used to authorize database writes.
-  openAdminPanel();
-
   try {
-    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, passInput);
+    err.classList.remove('show');
   } catch (error) {
+    err.textContent = 'Unable to sign in. Check your password and try again.';
+    err.classList.add('show');
     console.error('Login error:', error);
-    // Do not close the hard-coded admin gate. Individual save operations will
-    // still explain permission errors if the Firebase admin user is not set up.
   }
 };
 
 window.adminLogout = async () => {
   await signOut(auth);
-  sessionStorage.removeItem('pgnAdminAccess');
   currentUser.isExec = false;
   document.getElementById('admin-login-gate').style.display = 'flex';
   document.getElementById('admin-panel').style.display = 'none';
@@ -950,12 +936,6 @@ window.deleteDriveLink = async id => {
 
 // ── Initialize ───────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
-  // Executives arriving through the shared Chapter Login have already passed
-  // the hard-coded password gate during this browser session.
-  if (sessionStorage.getItem('pgnAdminAccess') === 'granted') {
-    openAdminPanel();
-  }
-
   const passField = document.getElementById('admin-password');
   if (passField) {
     passField.addEventListener('keydown', function (e) {
@@ -967,7 +947,11 @@ document.addEventListener('DOMContentLoaded', function () {
 onAuthStateChanged(auth, (user) => {
   if (user?.email === ADMIN_EMAIL) {
     openAdminPanel();
-  } else if (user) {
+  } else {
+    currentUser.isExec = false;
+    document.getElementById('admin-login-gate').style.display = 'flex';
+    document.getElementById('admin-panel').style.display = 'none';
+    if (!user) return;
     document.getElementById('admin-login-error').textContent = 'This account is not authorized for the admin panel.';
     document.getElementById('admin-login-error').classList.add('show');
     signOut(auth);

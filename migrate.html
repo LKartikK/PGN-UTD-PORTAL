@@ -204,13 +204,11 @@ window.migrateData = async () => {
 
     log(`✓ Created ${count} brothers`, 'success');
 
-    // 3. Ensure settings doc exists with execPassword
+    // 3. Ensure portal settings exist (passwords belong in Firebase Auth).
     log('Setting up portal configuration...', 'info');
     
     const settingsRef = doc(db, "settings", "portal");
     await setDoc(settingsRef, {
-      masterPassword: "pgnutd2024",
-      execPassword: "pgnutd2024",
       googleDriveLink: "",
       updatedAt: new Date()
     }, { merge: true });

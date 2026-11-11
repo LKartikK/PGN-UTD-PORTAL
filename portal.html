@@ -195,7 +195,14 @@
       <div class="portal-login-box">
         <div id="login-fields">
           <h4>Chapter Login</h4>
-          <p>Enter the brothers or executive password.</p>
+          <p>Select your account and enter its password.</p>
+          <div class="form-group">
+            <label for="portal-account">Account</label>
+            <select id="portal-account">
+              <option value="member">Brother</option>
+              <option value="admin">Executive</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>Chapter Password</label>
             <input type="password" id="portal-pass" placeholder="••••••••" />
@@ -283,9 +290,7 @@
   // Create this user once in Firebase Authentication; never store its password
   // in Firestore or in this repository.
   const MEMBER_ACCOUNT_EMAIL = "portal@pgnutd.org";
-  const PORTAL_PASSWORD = "redrose";
   const ADMIN_ACCOUNT_EMAIL = "vpcommunicationpgnutd@gmail.com";
-  const ADMIN_PASSWORD = "goldrose";
   const DEFAULT_DRIVE_LINKS = [
     { id: 'big-little', title: 'Big Little Photos', url: 'https://drive.google.com/drive/folders/1SXuIsqk8LYlLmCPspnfKwzLvvCsegu9M' },
     { id: 'more-big-little', title: 'More Big Little Photos', url: 'https://drive.google.com/drive/folders/1MgrnxkqXL9UNCgzJBjrlDdnlQq5RgnRe' }
@@ -486,30 +491,11 @@
       return;
     }
 
-    // The same login routes executives to the admin controls.
-    if (passInput === ADMIN_PASSWORD) {
-      sessionStorage.setItem('pgnAdminAccess', 'granted');
-      showAdminControls();
-      try {
-        await signInWithEmailAndPassword(auth, ADMIN_ACCOUNT_EMAIL, ADMIN_PASSWORD);
-      } catch (error) {
-        // The hard-coded gate can still open Admin. Database writes will show a
-        // permission error until the matching Firebase admin user is configured.
-        console.error('Admin Firebase sign-in:', error);
-      }
-      return;
-    }
-
-    // Reject typos locally. This avoids sending repeated invalid sign-in
-    // requests to Firebase, which can trigger its temporary rate limit.
-    if (passInput !== PORTAL_PASSWORD) {
-      err.textContent = "Incorrect chapter password.";
-      err.classList.add('show');
-      return;
-    }
-
+    const email = document.getElementById('portal-account').value === 'admin'
+      ? ADMIN_ACCOUNT_EMAIL : MEMBER_ACCOUNT_EMAIL;
     try {
-      await signInWithEmailAndPassword(auth, MEMBER_ACCOUNT_EMAIL, PORTAL_PASSWORD);
+      await signInWithEmailAndPassword(auth, email, passInput);
+      document.getElementById('portal-pass').value = '';
       err.classList.remove('show');
     } catch (error) {
       err.textContent = friendlyAuthError(error);
@@ -519,10 +505,7 @@
   };
 
   window.logout = async () => {
-    // Clear local admin access before Firebase emits its signed-out state;
-    // otherwise the auth listener can briefly reopen the embedded admin gate.
     stopPortalDirectory();
-    sessionStorage.removeItem('pgnAdminAccess');
     document.getElementById('portal-admin-tab').style.display = 'none';
     document.getElementById('admin-controls-frame').removeAttribute('src');
     document.getElementById('portal-pass').value = '';
@@ -541,7 +524,7 @@
 
   onAuthStateChanged(auth, async (user) => {
     const isMember = user?.email === MEMBER_ACCOUNT_EMAIL;
-    const isAdmin = user?.email === ADMIN_ACCOUNT_EMAIL || sessionStorage.getItem('pgnAdminAccess') === 'granted';
+    const isAdmin = user?.email === ADMIN_ACCOUNT_EMAIL;
     setPortalVisible(isMember || isAdmin);
     if (!isMember && !isAdmin) stopPortalDirectory();
     if (isMember) {
